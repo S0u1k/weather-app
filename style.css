@@ -8,11 +8,10 @@
 }
 
 body {
-    background: linear-gradient(135deg, #0f172a, #1e3a5f);
-    background-image: url('https://canberrayc.com/img/img_weather_headerBG.jpg');
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.35), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(99, 102, 241, 0.35), transparent 45%),
+        linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0b2545 100%);
     display: flex;
     min-height: 100vh;
     padding: 20px;
@@ -30,14 +29,15 @@ body {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    background: rgba(15, 23, 42, 0.35);
+    background: rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
-    box-shadow: inset -5px -3px 20px 0px #ffffff66, 0 18px 40px rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset -4px -2px 18px rgba(255, 255, 255, 0.18), 0 20px 45px rgba(0, 0, 0, 0.35);
 }
 
 .ani {
-    animation: UpDown 0.5s ease-in-out 1;
+    animation: UpDown 0.45s ease-out 1;
 }
 
 .search {
@@ -57,6 +57,7 @@ body {
     font-size: 15px;
     font-weight: 500;
     color: #0f172a;
+    background: rgba(255, 255, 255, 0.95);
 }
 
 .search button {
@@ -84,73 +85,31 @@ body {
     height: 18px;
 }
 
-.api-setup {
-    width: 100%;
-    margin-top: 16px;
-    padding: 14px;
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.14);
-    text-align: left;
-}
-
-.api-hint {
-    font-size: 12px;
-    margin-bottom: 8px;
-    line-height: 1.4;
-}
-
-.api-input-row {
-    display: flex;
-    gap: 8px;
-}
-
-.api-input-row input {
-    flex: 1;
-    border: none;
-    outline: none;
-    border-radius: 20px;
-    padding: 8px 12px;
-    font-size: 13px;
-}
-
-.api-input-row button {
-    border: none;
-    outline: none;
-    border-radius: 20px;
-    padding: 8px 14px;
-    font-size: 13px;
-    font-weight: 600;
-    background: #ffffff;
-    color: #0f172a;
-    cursor: pointer;
-}
-
 .weather {
     display: none;
     width: 100%;
 }
 
 .weather-icon {
-    width: 150px;
-    margin-top: 16px;
+    width: 145px;
+    margin-top: 18px;
 }
 
 .temp {
-    font-size: 68px;
+    font-size: 64px;
     font-weight: 700;
     line-height: 1.1;
 }
 
 .city {
-    font-size: 36px;
+    font-size: 30px;
     font-weight: 500;
-    margin-top: 4px;
+    margin-top: 6px;
 }
 
 .condition {
     font-size: 15px;
     opacity: 0.9;
-    text-transform: capitalize;
     margin-top: 4px;
 }
 
@@ -159,9 +118,9 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 20px;
+    gap: 16px;
     margin-top: 28px;
-    padding: 0 10px;
+    padding: 0 8px;
 }
 
 .column {
@@ -177,7 +136,7 @@ body {
 
 .humi,
 .wind {
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 600;
     line-height: 1.2;
 }
@@ -188,7 +147,7 @@ body {
 }
 
 .error {
-    margin: 20px 0 8px;
+    margin: 24px 0 8px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -196,34 +155,20 @@ body {
     gap: 12px;
 }
 
-.error img {
-    width: 75%;
-    max-width: 240px;
-    border-radius: 16px;
+.error-svg {
+    width: 64px;
+    height: 64px;
 }
 
 .error h2 {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 500;
-}
-
-.key-toggle-btn {
-    margin-top: 18px;
-    border: none;
-    background: transparent;
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 12px;
-    text-decoration: underline;
-    cursor: pointer;
-}
-
-.key-toggle-btn:hover {
-    color: #ffffff;
+    line-height: 1.4;
 }
 
 @keyframes UpDown {
     0% {
-        transform: translateY(-20px);
+        transform: translateY(-16px);
         opacity: 0;
     }
 

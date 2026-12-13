@@ -1,21 +1,32 @@
-const API_KEY_STORAGE = 'openweather_api_key';
-
-const WEATHER_ICONS = {
-    Clear: './image/clear.png',
-    Clouds: './image/clouds.png',
-    Drizzle: './image/drizzle.png',
-    Mist: './image/mist.png',
-    Haze: './image/mist.png',
-    Fog: './image/mist.png',
-    Smoke: './image/mist.png',
-    Dust: './image/mist.png',
-    Sand: './image/mist.png',
-    Ash: './image/mist.png',
-    Rain: './image/rain.png',
-    Thunderstorm: './image/rain.png',
-    Squall: './image/rain.png',
-    Tornado: './image/rain.png',
-    Snow: './image/snow.png'
+const WMO_WEATHER = {
+    0: { label: 'Clear Sky', icon: './image/clear.png' },
+    1: { label: 'Mainly Clear', icon: './image/clear.png' },
+    2: { label: 'Partly Cloudy', icon: './image/clouds.png' },
+    3: { label: 'Overcast', icon: './image/clouds.png' },
+    45: { label: 'Foggy', icon: './image/mist.png' },
+    48: { label: 'Rime Fog', icon: './image/mist.png' },
+    51: { label: 'Light Drizzle', icon: './image/drizzle.png' },
+    53: { label: 'Moderate Drizzle', icon: './image/drizzle.png' },
+    55: { label: 'Dense Drizzle', icon: './image/drizzle.png' },
+    56: { label: 'Freezing Drizzle', icon: './image/drizzle.png' },
+    57: { label: 'Heavy Freezing Drizzle', icon: './image/drizzle.png' },
+    61: { label: 'Slight Rain', icon: './image/rain.png' },
+    63: { label: 'Moderate Rain', icon: './image/rain.png' },
+    65: { label: 'Heavy Rain', icon: './image/rain.png' },
+    66: { label: 'Freezing Rain', icon: './image/rain.png' },
+    67: { label: 'Heavy Freezing Rain', icon: './image/rain.png' },
+    71: { label: 'Slight Snowfall', icon: './image/snow.png' },
+    73: { label: 'Moderate Snowfall', icon: './image/snow.png' },
+    75: { label: 'Heavy Snowfall', icon: './image/snow.png' },
+    77: { label: 'Snow Grains', icon: './image/snow.png' },
+    80: { label: 'Rain Showers', icon: './image/rain.png' },
+    81: { label: 'Moderate Rain Showers', icon: './image/rain.png' },
+    82: { label: 'Violent Rain Showers', icon: './image/rain.png' },
+    85: { label: 'Snow Showers', icon: './image/snow.png' },
+    86: { label: 'Heavy Snow Showers', icon: './image/snow.png' },
+    95: { label: 'Thunderstorm', icon: './image/rain.png' },
+    96: { label: 'Thunderstorm with Hail', icon: './image/rain.png' },
+    99: { label: 'Severe Thunderstorm', icon: './image/rain.png' }
 };
 
 const searchBar = document.querySelector('#input');
@@ -24,43 +35,39 @@ const weatherIcon = document.querySelector('.weather-icon');
 const weatherBox = document.querySelector('#weather-box');
 const errorBox = document.querySelector('#error-box');
 const errorText = document.querySelector('#error-text');
-const apiSetup = document.querySelector('#api-setup');
-const apiKeyInput = document.querySelector('#api-key-input');
-const saveKeyBtn = document.querySelector('#save-key-btn');
-const keyToggleBtn = document.querySelector('#key-toggle-btn');
 
-function getApiKey() {
-    return (localStorage.getItem(API_KEY_STORAGE) || '').trim();
+function triggerAnimation(el) {
+    el.classList.remove('ani');
+    void el.offsetWidth;
+    el.classList.add('ani');
 }
 
 function showError(message) {
     errorText.textContent = message;
     errorBox.style.display = 'block';
     weatherBox.style.display = 'none';
-    errorBox.classList.remove('ani');
-    void errorBox.offsetWidth;
-    errorBox.classList.add('ani');
+    triggerAnimation(errorBox);
 }
 
-function renderWeather(data) {
-    const weatherMain = data.weather?.[0]?.main || 'Clouds';
-    const weatherDesc = data.weather?.[0]?.description || '';
-    const windKmh = Math.round((data.wind?.speed || 0) * 3.6);
+function renderWeather(place, current) {
+    const meta = WMO_WEATHER[current.weather_code] || {
+        label: 'Cloudy',
+        icon: './image/clouds.png'
+    };
+    const locationTitle = place.country ? `${place.name}, ${place.country}` : place.name;
 
-    document.querySelector('.temp').textContent = `${Math.round(data.main.temp)}°C`;
-    document.querySelector('.city').textContent = data.name;
-    document.querySelector('.condition').textContent = weatherDesc;
-    document.querySelector('.humi').textContent = `${data.main.humidity}%`;
-    document.querySelector('.wind').textContent = `${windKmh} km/h`;
+    document.querySelector('.temp').textContent = `${Math.round(current.temperature_2m)}°C`;
+    document.querySelector('.city').textContent = locationTitle;
+    document.querySelector('.condition').textContent = meta.label;
+    document.querySelector('.humi').textContent = `${Math.round(current.relative_humidity_2m)}%`;
+    document.querySelector('.wind').textContent = `${Math.round(current.wind_speed_10m)} km/h`;
 
-    weatherIcon.src = WEATHER_ICONS[weatherMain] || './image/clouds.png';
-    weatherIcon.alt = weatherDesc || weatherMain;
+    weatherIcon.src = meta.icon;
+    weatherIcon.alt = meta.label;
 
     errorBox.style.display = 'none';
     weatherBox.style.display = 'block';
-    weatherBox.classList.remove('ani');
-    void weatherBox.offsetWidth;
-    weatherBox.classList.add('ani');
+    triggerAnimation(weatherBox);
 }
 
 async function checkWeather(city) {
@@ -70,33 +77,37 @@ async function checkWeather(city) {
         return;
     }
 
-    const apiKey = getApiKey();
-    if (!apiKey) {
-        apiSetup.hidden = false;
-        showError('Please configure your OpenWeatherMap API key first.');
-        return;
-    }
-
     try {
-        const endpoint = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(trimmedCity)}&appid=${encodeURIComponent(apiKey)}&units=metric`;
-        const response = await fetch(endpoint);
-
-        if (response.status === 404) {
-            showError('Invalid city name. Please try again.');
-            return;
-        }
-        if (response.status === 401) {
-            apiSetup.hidden = false;
-            showError('Invalid or inactive API key.');
-            return;
-        }
-        if (!response.ok) {
-            showError(`Unable to fetch weather data (HTTP ${response.status}).`);
+        const geoRes = await fetch(
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(trimmedCity)}&count=1&language=en&format=json`
+        );
+        if (!geoRes.ok) {
+            showError(`Unable to look up city (HTTP ${geoRes.status}).`);
             return;
         }
 
-        const data = await response.json();
-        renderWeather(data);
+        const geoData = await geoRes.json();
+        const place = geoData.results?.[0];
+        if (!place) {
+            showError('City not found. Please check the spelling.');
+            return;
+        }
+
+        const weatherRes = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m`
+        );
+        if (!weatherRes.ok) {
+            showError(`Unable to fetch weather data (HTTP ${weatherRes.status}).`);
+            return;
+        }
+
+        const weatherData = await weatherRes.json();
+        if (!weatherData.current) {
+            showError('Weather data is unavailable for this location.');
+            return;
+        }
+
+        renderWeather(place, weatherData.current);
     } catch {
         showError('Network error. Please check your connection.');
     }
@@ -112,25 +123,4 @@ searchBar.addEventListener('keydown', (event) => {
     }
 });
 
-saveKeyBtn.addEventListener('click', () => {
-    const key = apiKeyInput.value.trim();
-    if (!key) {
-        showError('API key cannot be empty.');
-        return;
-    }
-    localStorage.setItem(API_KEY_STORAGE, key);
-    apiKeyInput.value = '';
-    apiSetup.hidden = true;
-    errorBox.style.display = 'none';
-    if (searchBar.value.trim()) {
-        checkWeather(searchBar.value);
-    }
-});
-
-keyToggleBtn.addEventListener('click', () => {
-    apiSetup.hidden = !apiSetup.hidden;
-});
-
-if (!getApiKey()) {
-    apiSetup.hidden = false;
-}
+checkWeather('Kolkata');
