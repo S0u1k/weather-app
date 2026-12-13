@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <main class="container">
+        <div class="search">
+            <input type="text" placeholder="Search for City" id="input" aria-label="City name">
+            <button type="button" class="s-btn" aria-label="Search weather">
+                <img src="./image/search.png" alt="Search">
+            </button>
+        </div>
+
+        <section class="api-setup" id="api-setup" hidden>
+            <p class="api-hint">Enter your OpenWeatherMap API key (stored locally in your browser):</p>
+            <div class="api-input-row">
+                <input type="password" id="api-key-input" placeholder="Paste OpenWeatherMap API key" aria-label="OpenWeatherMap API key">
+                <button type="button" id="save-key-btn">Save</button>
+            </div>
+        </section>
+
+        <div class="e-cont" id="error-box">
+            <div class="error">
+                <img src="https://cdni.iconscout.com/illustration/premium/thumb/error-404-page-not-available-9561127-7706458.png" alt="City not found illustration">
+                <h2 id="error-text">Invalid City Name</h2>
+            </div>
+        </div>
+
+        <section class="weather" id="weather-box">
+            <img src="./image/clouds.png" class="weather-icon" alt="Weather condition">
+            <h1 class="temp"></h1>
+            <h2 class="city"></h2>
+            <p class="condition"></p>
+            <div class="details">
+                <div class="column">
+                    <img src="./image/humidity.png" alt="Humidity icon">
+                    <div>
+                        <p class="humi"></p>
+                        <p>Humidity</p>
+                    </div>
+                </div>
+                <div class="column">
+                    <img src="./image/wind.png" alt="Wind speed icon">
+                    <div>
+                        <p class="wind"></p>
+                        <p>Wind Speed</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <button type="button" class="key-toggle-btn" id="key-toggle-btn">Configure API Key</button>
+    </main>
+    <script src="script.js"></script>
+</body>
+
+</html>
